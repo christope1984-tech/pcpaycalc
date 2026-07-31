@@ -532,6 +532,20 @@ tr:hover td{background:#fafafa;}
     inset 0 2px 4px rgba(0,0,0,.15);
 }
 .login-input.error{border-color:#ef4444;background:rgba(239,68,68,.1);animation:shake .4s;}
+/* ★ 비밀번호 표시 토글 (눈 아이콘) */
+.login-pw-wrap{position:relative;}
+.login-pw-wrap .login-input{padding-right:48px;}
+.login-eye{
+  position:absolute;top:50%;right:6px;transform:translateY(-50%);
+  width:36px;height:36px;padding:0;
+  display:flex;align-items:center;justify-content:center;
+  background:transparent;border:none;border-radius:9px;
+  color:rgba(148,163,184,.75);cursor:pointer;
+  transition:color .18s,background .18s;
+}
+.login-eye:hover{color:#10b981;background:rgba(16,185,129,.1);}
+.login-eye:active{background:rgba(16,185,129,.18);}
+.login-eye svg{width:19px;height:19px;pointer-events:none;}
 @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
 @keyframes capsWarnIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
 @keyframes todayPulse{
@@ -1007,7 +1021,12 @@ body.logged-out .sidebar,body.logged-out .main{display:none;}
           <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
           비밀번호
         </label>
-        <input class="login-input" id="login-pw" type="password" placeholder="비밀번호 입력" autocomplete="current-password" onkeyup="checkCapsLock(event)" onkeydown="checkCapsLock(event)" onfocus="checkCapsLock(event)"/>
+        <div class="login-pw-wrap">
+          <input class="login-input" id="login-pw" type="password" placeholder="비밀번호 입력" autocomplete="current-password" onkeyup="checkCapsLock(event)" onkeydown="checkCapsLock(event)" onfocus="checkCapsLock(event)"/>
+          <button type="button" class="login-eye" id="login-eye-btn" onclick="togglePwVisible()" aria-label="비밀번호 표시" title="비밀번호 표시">
+            <svg id="login-eye-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
         <!-- ★ CapsLock 경고 -->
         <div id="caps-warn" style="display:none;margin-top:6px;padding:7px 10px;background:linear-gradient(135deg,rgba(251,191,36,.15),rgba(245,158,11,.12));border:1px solid rgba(251,191,36,.4);border-radius:8px;font-size:11px;color:#fbbf24;font-weight:600;display:none;align-items:center;gap:6px;animation:capsWarnIn .25s ease">
           <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="flex-shrink:0"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 6L4 14h16L12 6zM4 18h16"/></svg>
@@ -1222,7 +1241,8 @@ function logout(silent){
   document.body.classList.add('logged-out');
   const ls=document.getElementById('login-screen');
   if(ls){ls.style.display='flex';ls.classList.remove('fade-out');}
-  const pw=document.getElementById('login-pw');if(pw)pw.value='';
+  const pw=document.getElementById('login-pw');if(pw){pw.value='';pw.type='password';}
+  const _ic=document.getElementById('login-eye-ic');if(_ic)_ic.innerHTML=EYE_OPEN_SVG;
   // ★ 저장된 아이디 자동 채우기 + 체크박스 동기화
   const id=document.getElementById('login-id');
   let savedId='';
@@ -1263,6 +1283,26 @@ function showLoginErr(msg){
   el.classList.add('show');
   document.getElementById('login-pw')?.classList.add('error');
   setTimeout(()=>document.getElementById('login-pw')?.classList.remove('error'),500);
+}
+
+// ★ 비밀번호 표시 / 숨김 토글
+const EYE_OPEN_SVG='<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+const EYE_OFF_SVG='<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+function togglePwVisible(){
+  const pw=document.getElementById('login-pw');
+  const ic=document.getElementById('login-eye-ic');
+  const btn=document.getElementById('login-eye-btn');
+  if(!pw||!ic)return;
+  const show = pw.type==='password';
+  pw.type = show ? 'text' : 'password';
+  ic.innerHTML = show ? EYE_OFF_SVG : EYE_OPEN_SVG;
+  if(btn){
+    btn.setAttribute('aria-label', show?'비밀번호 숨기기':'비밀번호 표시');
+    btn.title = show?'비밀번호 숨기기':'비밀번호 표시';
+  }
+  pw.focus();
+  // 커서를 맨 뒤로
+  try{const v=pw.value;pw.setSelectionRange(v.length,v.length);}catch(e){}
 }
 
 function doLogin(ev){
@@ -1490,20 +1530,27 @@ function initAuth(){
     document.body.classList.add('logged-out');
     const ls=document.getElementById('login-screen');
     if(ls){ls.style.display='flex';ls.classList.remove('fade-out');}
-    // ★ 저장된 아이디 자동 채우기 + 체크박스 동기화
+    // ★ 아이디 자동 채우기 (저장된 아이디 → 없으면 현재 등록된 아이디)
     setTimeout(()=>{
       let savedId='';
       try{savedId=localStorage.getItem('pms5_saved_id')||'';}catch(e){}
       const idEl=document.getElementById('login-id');
       const pwEl=document.getElementById('login-pw');
       const chkEl=document.getElementById('save-id-chk');
+      // 비밀번호 표시 상태는 항상 '숨김'으로 초기화
+      if(pwEl)pwEl.type='password';
+      const icEl=document.getElementById('login-eye-ic');
+      if(icEl)icEl.innerHTML=EYE_OPEN_SVG;
+
       if(savedId){
         if(idEl)idEl.value=savedId;
         if(chkEl)chkEl.checked=true;
-        if(pwEl)pwEl.focus(); // 아이디 채워졌으니 비번 칸으로
+        if(pwEl)pwEl.focus();
       }else{
+        // 저장된 아이디가 없어도 현재 등록된 아이디를 미리 채워둠
+        if(idEl)idEl.value=getStoredLoginId();
         if(chkEl)chkEl.checked=false;
-        if(idEl)idEl.focus();
+        if(pwEl)pwEl.focus(); // 아이디가 채워졌으니 바로 비밀번호 칸으로
       }
     },100);
   }

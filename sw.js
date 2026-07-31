@@ -4,7 +4,7 @@
 //    아래 VERSION 숫자를 올려주세요 (v1 → v2 → v3 ...)
 //    안 올리면 기존 사용자에게 옛날 화면이 계속 보입니다.
 // ══════════════════════════════════════════════
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'pms-' + VERSION;
 
 const ASSETS = [
